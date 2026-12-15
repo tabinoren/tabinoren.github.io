@@ -1,0 +1,101 @@
+<!doctype html>
+<!--
+  타비노 렌 초대 페이지 (UX 06 4-26 `/join` 표, 기획 02 1-4). 사이트 저장소(GitHub 조직 tabinoren, tabinoren.github.io)의 /join/index.html 로 올림 — 사용자 몫.
+  - 코드는 주소의 `#` 뒤에서 이 페이지 안 스크립트로만 읽음. 바깥 스크립트·글꼴·분석 없음 (코드가 다른 곳으로 새지 않게)
+  - 여행 이름·초대한 사람·기한 날짜는 없음 (링크에 안 넣고, 정적 페이지라 서버에 묻지 않음)
+  - PLAY_URL: 그때 배포 경로로 바꿈 (내부 테스트면 테스터 참여 링크)
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>타비노 렌 · 여행 초대</title>
+<style>
+  :root { --bg: #fffaf5; --fg: #2b211c; --sub: #6b5d55; --card: #f4ebe2; --primary: #c2410c; --on-primary: #fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #1b1512; --fg: #f3e9e2; --sub: #c4b5ab; --card: #2a211c; --primary: #fb923c; --on-primary: #2b1306; } }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif; word-break: keep-all; }
+  main { max-width: 480px; margin: 0 auto; padding: 24px 16px 40px; }
+  header { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 20px; }
+  header img { width: 32px; height: 32px; border-radius: 8px; }
+  h1 { font-size: 24px; margin: 24px 0 4px; }
+  .sub { color: var(--sub); }
+  .card { background: var(--card); border-radius: 16px; padding: 16px; margin: 20px 0; }
+  /* 좁은 폰(360px)에서도 8자리 코드가 한 줄 (06 4-26, 보드는 28px) */
+  .code { font-size: clamp(24px, 8vw, 40px); font-weight: 800; letter-spacing: 4px; white-space: nowrap; }
+  button, .btn { display: block; width: 100%; min-height: 52px; border: 0; border-radius: 12px; font: inherit; font-weight: 700; text-align: center; text-decoration: none; padding: 14px; cursor: pointer; }
+  .btn-primary { background: var(--primary); color: var(--on-primary); }
+  .btn-text { background: none; color: var(--primary); min-height: 48px; padding: 10px; }
+  ol { padding-left: 20px; }
+  li { margin: 16px 0; }
+  small { color: var(--sub); }
+  footer { margin-top: 32px; }
+  footer a { color: var(--sub); }
+</style>
+</head>
+<body>
+<main>
+  <header><img src="/icon.png" alt="">타비노 렌</header>
+  <h1>여행에 초대받았어요</h1>
+  <p class="sub">같이 가는 사람이 타비노 렌에서 여행 일정을 같이 보자고 보냈어요.</p>
+
+  <section class="card" id="has-code" hidden>
+    <div class="sub">초대 코드</div>
+    <div class="code" id="code" role="text"></div>
+    <button class="btn-text" id="copy" type="button">코드 복사</button>
+  </section>
+  <section class="card" id="no-code" hidden>
+    <strong>초대 코드가 없는 링크예요</strong>
+    <p class="sub">받은 메시지의 링크를 그대로 눌러 주세요.</p>
+  </section>
+
+  <ol id="steps">
+    <li>타비노 렌을 설치해요
+      <a class="btn btn-primary" id="play" href="#">Google Play에서 설치</a></li>
+    <li id="step2">설치한 뒤 이 링크를 다시 눌러 주세요
+      <div class="sub">링크가 안 열리면 앱의 '초대 링크로 참여'에 위 코드를 넣어요.</div></li>
+  </ol>
+  <a class="btn btn-text" id="open" href="#" hidden>이미 앱이 있어요 · 앱에서 열기</a>
+  <p id="not-android" hidden>타비노 렌은 Android 폰에서만 써요. Android 폰에서 이 링크를 열어 주세요.</p>
+
+  <small>초대 코드는 7일이 지나거나 한 사람이 쓰면 더 쓸 수 없어요. 그땐 보낸 사람에게 새 링크를 받아요.</small>
+  <footer><a href="/privacy/">개인정보처리방침</a></footer>
+</main>
+<script>
+  (function () {
+    var PLAY_URL = 'https://play.google.com/store/apps/details?id=dev.tabinoren';
+    var m = /^#?([2-9A-HJ-NP-Z]{8})$/.exec(location.hash.replace(/\s/g, '').toUpperCase());
+    var code = m ? m[1] : null;
+    var android = /Android/i.test(navigator.userAgent);
+    document.getElementById('play').href = PLAY_URL;
+    if (code) {
+      document.getElementById('has-code').hidden = false;
+      var el = document.getElementById('code');
+      el.textContent = code.slice(0, 4) + ' ' + code.slice(4);
+      el.setAttribute('aria-label', '초대 코드 ' + code.split('').join(' '));
+      var copy = document.getElementById('copy');
+      copy.onclick = function () {
+        (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(function () {
+          copy.textContent = '복사했어요';
+          setTimeout(function () { copy.textContent = '코드 복사'; }, 2000);
+        }, function () {});
+      };
+      if (android) {
+        // 메신저 안 브라우저에서 앱 링크가 안 걸릴 때: intent 주소로 앱을 엶, 없으면 설치 페이지 (06 4-26)
+        var open = document.getElementById('open');
+        open.href = 'intent://join/' + code + '#Intent;scheme=tabinoren;package=dev.tabinoren;S.browser_fallback_url=' + encodeURIComponent(PLAY_URL) + ';end';
+        open.hidden = false;
+      }
+    } else {
+      document.getElementById('no-code').hidden = false;
+    }
+    if (!android) {
+      document.getElementById('steps').hidden = true;
+      document.getElementById('not-android').hidden = false;
+    }
+  })();
+</script>
+</body>
+</html>
