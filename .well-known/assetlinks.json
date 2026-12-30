@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "dev.tabinoren",
+      "sha256_cert_fingerprints": ["6B:75:14:20:08:59:03:CA:C8:97:2B:6F:40:70:9A:05:7E:F6:6E:FC:0B:E1:D6:8F:95:4D:63:71:38:D7:5C:A9"]
+    }
+  }
+]
